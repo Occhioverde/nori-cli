@@ -1,27 +1,36 @@
 {
-  openssl,
-  rustPlatform,
-  pkg-config,
+  aws-lc,
   lib,
+  mold,
+  oniguruma,
+  openssl,
+  pkg-config,
+  rustPlatform,
   ...
-}:
-rustPlatform.buildRustPackage (_: {
-  env = {
-    PKG_CONFIG_PATH = "${openssl.dev}/lib/pkgconfig:$PKG_CONFIG_PATH";
-  };
+}: rustPlatform.buildRustPackage (_: {
   pname = "nori-rs";
   version = "0.0.0";
+
   cargoLock.lockFile = ./Cargo.lock;
   doCheck = false;
   src = ./.;
+
   nativeBuildInputs = [
+    mold
     pkg-config
+  ];
+
+  buildInputs = [
+    aws-lc
+    oniguruma
     openssl
   ];
 
+  #PKG_CONFIG_PATH = "${openssl.dev}/lib/pkgconfig:$PKG_CONFIG_PATH";
+  NIX_LDFLAGS = "-rpath ${lib.makeLibraryPath [ openssl ]}";
+
   cargoLock.outputHashes = {
-    "ratatui-0.29.0" = "sha256-HBvT5c8GsiCxMffNjJGLmHnvG77A6cqEL+1ARurBXho=";
-    "crossterm-0.28.1" = "sha256-6qCtfSMuXACKFb9ATID39XyFDIEMFDmbx6SSmNe+728=";
+    "crossterm-0.29.0" = "sha256-CuoDnDiCbmDghwXAqfwWVsunbuyD4lIm81vUYMMU1ws=";
   };
 
   meta = with lib; {
